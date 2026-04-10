@@ -1,18 +1,24 @@
 import { useState } from "react"
+import type { Todo } from "../types"
 
-export default function TodoItem({ todo, onDelete, onToggle, onUpdate }: any) {
+interface TodoItemProps {
+  todo: Todo
+  onDelete: (id: string) => void
+  onToggle: (id: string) => void
+  onUpdate: (id: string, text: string) => void
+}
+
+export default function TodoItem({
+  todo,
+  onDelete,
+  onToggle,
+  onUpdate,
+}: TodoItemProps) {
   const [isEditing, setIsEditing] = useState(false)
-
-  const [editText, setEditText]: any = useState(
-    todo.title || todo.name || todo.text,
-  )
-
-  const isCompleted = todo.completed || todo.done || todo.isDone
-
-  const displayText = todo.title || todo.name || todo.text
+  const [editText, setEditText] = useState(todo.text)
 
   const handleSave = () => {
-    onUpdate(todo.id || todo._id || todo.identifier, editText)
+    onUpdate(todo.id, editText)
     setIsEditing(false)
   }
 
@@ -25,21 +31,21 @@ export default function TodoItem({ todo, onDelete, onToggle, onUpdate }: any) {
         padding: "8px 0",
         borderBottom: "1px solid #eee",
         listStyle: "none",
-        textDecoration: isCompleted ? "line-through" : "none",
-        opacity: isCompleted ? 0.5 : 1,
+        textDecoration: todo.completed ? "line-through" : "none",
+        opacity: todo.completed ? 0.5 : 1,
       }}
     >
       <input
         type="checkbox"
-        checked={!!isCompleted}
-        onChange={() => onToggle(todo.id || todo._id || todo.identifier)}
+        checked={todo.completed}
+        onChange={() => onToggle(todo.id)}
       />
 
       {isEditing ? (
         <>
           <input
             value={editText}
-            onChange={(e: any) => setEditText(e.target.value)}
+            onChange={(e) => setEditText(e.target.value)}
             style={{ flex: 1, padding: "4px" }}
           />
           <button onClick={handleSave}>Save</button>
@@ -47,16 +53,11 @@ export default function TodoItem({ todo, onDelete, onToggle, onUpdate }: any) {
         </>
       ) : (
         <>
-          <span style={{ flex: 1 }}>{displayText}</span>
+          <span style={{ flex: 1 }}>{todo.text}</span>
           <button onClick={() => setIsEditing(true)}>Edit</button>
-          <button
-            onClick={() => onDelete(todo.id || todo._id || todo.identifier)}
-          >
-            Delete
-          </button>
+          <button onClick={() => onDelete(todo.id)}>Delete</button>
         </>
       )}
     </li>
   )
 }
-

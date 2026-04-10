@@ -2,7 +2,6 @@ import { useState, useEffect, useMemo } from "react"
 import { nanoid } from "nanoid"
 import type { Todo, FilterType } from "../types"
 import { loadFromStorage, saveToStorage } from "../storage"
-import { syncTodos } from "../globals"
 
 export function useTodos() {
   const [todos, setTodos] = useState<Todo[]>([])
@@ -12,26 +11,26 @@ export function useTodos() {
   useEffect(() => {
     const stored = loadFromStorage()
     setTodos(stored)
-    syncTodos(stored)
   }, [])
 
   const addTodo = (text: string) => {
+    const trimmed = text.trim()
+    if (!trimmed) return
+
     const newTodo: Todo = {
       id: nanoid(),
-      text,
+      text: trimmed,
       completed: false,
       createdAt: new Date(),
     }
     const updated = [...todos, newTodo]
     setTodos(updated)
-    syncTodos(updated)
     saveToStorage(updated)
   }
 
   const deleteTodo = (id: string) => {
     const updated = todos.filter((t) => t.id !== id)
     setTodos(updated)
-    syncTodos(updated)
     saveToStorage(updated)
   }
 
@@ -40,7 +39,6 @@ export function useTodos() {
       t.id === id ? { ...t, completed: !t.completed } : t,
     )
     setTodos(updated)
-    syncTodos(updated)
     saveToStorage(updated)
   }
 
@@ -49,7 +47,6 @@ export function useTodos() {
       t.id === id ? { ...t, text } : t,
     )
     setTodos(updated)
-    syncTodos(updated)
     saveToStorage(updated)
   }
 
@@ -71,7 +68,10 @@ export function useTodos() {
     return result
   }, [todos, filter, searchQuery])
 
-  const completedCount = todos.filter((t) => t.completed).length
+  const completedCount = useMemo(
+    () => todos.filter((t) => t.completed).length,
+    [todos],
+  )
 
   return {
     filteredTodos,

@@ -1,16 +1,13 @@
+import type { Todo } from "./types"
+
 const STORAGE_KEY = "todo-app-todos"
 
-export function loadFromStorage(): any {
+export function loadFromStorage(): Todo[] {
   const raw = localStorage.getItem(STORAGE_KEY)
-  const parsed = JSON.parse(raw as any)
-  return parsed
+  if (!raw) return []
+  return JSON.parse(raw) as Todo[]
 }
 
-export function saveToStorage(data: any) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
+export function saveToStorage(todos: Todo[]): void {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(todos))
 }
-
-export function deleteFromStorage(key: any) {
-  localStorage.removeItem(STORAGE_KEY)
-}
-

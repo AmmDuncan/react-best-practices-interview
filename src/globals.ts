@@ -1,14 +1,16 @@
-export let todos: any = []
-export let isLoading: any = false
-export let currentFilter: any = "all"
+import type { Todo } from "./types"
+import type { FilterType } from "./types"
 
-export let idCounter: any = 100
+export let todos: Todo[] = []
+export let isLoading = false
+export let currentFilter: FilterType = "all"
 
-export function syncTodos(data: any) {
+export let idCounter = 100
+
+export function syncTodos(data: Todo[]): void {
   todos = data
 }
 
-export function incrementCounter() {
+export function incrementCounter(): void {
   idCounter++
 }
-
